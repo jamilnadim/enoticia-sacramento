@@ -204,5 +204,210 @@
 
   <script src="script.js"></script>
   <script src="script0.js"></script>
+
+
+  <style>
+  .banner-suspenso-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 16px;
+  }
+  .banner-suspenso-overlay.ativo {
+    display: flex;
+  }
+  .banner-suspenso-box {
+    position: relative;
+    background: #111;
+    border-radius: 12px;
+    max-width: 460px;
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .banner-suspenso-fechar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .banner-suspenso-fechar:hover {
+    background: #d32f2f;
+  }
+  .banner-suspenso-stage {
+    position: relative;
+    width: 100%;
+    max-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+  .banner-suspenso-img {
+    width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    display: block;
+  }
+  .banner-suspenso-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.58);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .banner-suspenso-nav:hover {
+    background: rgba(0, 0, 0, 0.85);
+  }
+  .banner-suspenso-prev { left: 10px; }
+  .banner-suspenso-next { right: 10px; }
+  .banner-suspenso-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    background: #141414;
+  }
+  .banner-suspenso-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    padding: 0;
+  }
+  .banner-suspenso-dot.ativo {
+    background: #fff;
+    transform: scale(1.2);
+  }
+</style>
+
+<div id="bannerSuspenso" class="banner-suspenso-overlay" role="dialog" aria-modal="true" aria-label="Destaques e eventos">
+  <div class="banner-suspenso-box">
+    <button type="button" class="banner-suspenso-fechar" id="fecharBannerSuspenso" aria-label="Fechar banner">&times;</button>
+    <div class="banner-suspenso-stage">
+      <button type="button" class="banner-suspenso-nav banner-suspenso-prev" id="prevBannerSuspenso" aria-label="Imagem anterior">&#10094;</button>
+      <img id="imgBannerSuspenso" class="banner-suspenso-img" src="Assets/noticias/FESTA DOS 30.webp" alt="Festa Anos 80 Sunset - Gruta dos Palhares">
+      <button type="button" class="banner-suspenso-nav banner-suspenso-next" id="nextBannerSuspenso" aria-label="Próxima imagem">&#10095;</button>
+    </div>
+    <div class="banner-suspenso-dots" id="dotsBannerSuspenso"></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const imagensBanner = [
+      { src: "/Assets/noticias/FESTA DOS 30.webp", alt: "Festa Anos 80 Sunset - Gruta dos Palhares" },
+      { src: "/Assets/noticias/sunset completo.webp", alt: "Sunset Lounge - 02 Jan" }
+    ];
+
+    const overlay = document.getElementById("bannerSuspenso");
+    const imgEl = document.getElementById("imgBannerSuspenso");
+    const fecharBtn = document.getElementById("fecharBannerSuspenso");
+    const prevBtn = document.getElementById("prevBannerSuspenso");
+    const nextBtn = document.getElementById("nextBannerSuspenso");
+    const dotsContainer = document.getElementById("dotsBannerSuspenso");
+
+    let indiceAtual = 0;
+    let intervaloRotacao = null;
+    const TEMPO_TROCA_MS = 4000;
+
+    function renderDots() {
+      dotsContainer.innerHTML = "";
+      imagensBanner.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "banner-suspenso-dot" + (idx === indiceAtual ? " ativo" : "");
+        dot.setAttribute("aria-label", `Banner ${idx + 1}`);
+        dot.addEventListener("click", () => {
+          mostrarSlide(idx);
+          reiniciarRotacao();
+        });
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function mostrarSlide(idx) {
+      indiceAtual = (idx + imagensBanner.length) % imagensBanner.length;
+      imgEl.src = imagensBanner[indiceAtual].src;
+      imgEl.alt = imagensBanner[indiceAtual].alt;
+      renderDots();
+    }
+
+    function iniciarRotacao() {
+      pararRotacao();
+      intervaloRotacao = setInterval(() => {
+        mostrarSlide(indiceAtual + 1);
+      }, TEMPO_TROCA_MS);
+    }
+
+    function pararRotacao() {
+      if (intervaloRotacao) {
+        clearInterval(intervaloRotacao);
+        intervaloRotacao = null;
+      }
+    }
+
+    function abrirBanner() {
+      mostrarSlide(0);
+      overlay.classList.add("ativo");
+      iniciarRotacao();
+    }
+
+    function fecharBanner() {
+      overlay.classList.remove("ativo");
+      pararRotacao();
+    }
+
+    fecharBtn.addEventListener("click", fecharBanner);
+    prevBtn.addEventListener("click", () => {
+      mostrarSlide(indiceAtual - 1);
+      reiniciarRotacao();
+    });
+    nextBtn.addEventListener("click", () => {
+      mostrarSlide(indiceAtual + 1);
+      reiniciarRotacao();
+    });
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) fecharBanner();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("ativo")) {
+        fecharBanner();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", abrirBanner);
+  })();
+</script>
+
 </body>
 </html>
